@@ -22,13 +22,14 @@ const secSvg = `<svg viewBox="0 0 560 210" role="img" aria-label="Secure chip in
 <g fill="#17181a"><rect x="30" y="34" width="100" height="100" rx="8"/><rect x="430" y="34" width="100" height="100" rx="8"/><path d="M250 72h60v46h-60z"/></g><path d="M263 74V58a17 17 0 0 1 34 0v16" fill="none" stroke="#17181a" stroke-width="8"/>
 <g fill="none" stroke="#fff" stroke-width="5"><rect x="58" y="62" width="44" height="44" rx="4"/><path d="M58 74H44M58 94H44M102 74h14M102 94h14M70 62V48M90 62V48M70 106v14M90 106v14"/><path d="M456 86l16 16 32-34" stroke-width="8"/></g>
 <g font-size="18" font-weight="600" text-anchor="middle" fill="#17181a"><text x="80" y="164">Secure chip</text><text x="280" y="164">TLS 1.2 link</text><text x="480" y="164">Certificate check</text></g></svg>`;
-const wave = Array.from({ length: 49 }, (_, i) => 1.1 + .22 * Math.sin(i / 5) + (i > 26 && i < 40 ? 1.05 * Math.exp(-((i - 32) ** 2) / 14) : 0));
-const X = i => 44 + i * 12.2, Y = v => 190 - v * 66, pts = wave.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
-const dash = `<div class="dash"><div class="bar"><b>Pump station 2</b><span>Sample data</span></div>
-<div class="kp"><div>Water level<b>1.24 m</b></div><div>Battery<b>12.7 V</b></div><div>Signal<b>Good</b></div></div>
-<svg viewBox="0 0 650 224" role="img" aria-label="Sample water level over 24 hours with one peak above the alarm level"><g stroke="#d3d7db">${[0, 1, 2].map(v => `<path d="M44 ${Y(v)}H632"/>`).join('')}</g><path d="M44 ${Y(2)}H632" stroke="#17181a" stroke-width="2" stroke-dasharray="7 6"/><polygon points="44,190 ${pts} ${X(48)},190" fill="#ff5a1f" opacity=".16"/><polyline points="${pts}" fill="none" stroke="#ff5a1f" stroke-width="4" stroke-linejoin="round"/>
-<g font-size="15" fill="#54595f"><text x="6" y="${Y(0) + 5}">0 m</text><text x="6" y="${Y(1) + 5}">1 m</text><text x="6" y="${Y(2) + 5}">2 m</text><text x="44" y="214">00:00</text><text x="318" y="214">12:00</text><text x="590" y="214">24:00</text><text x="52" y="${Y(2) - 8}">Alarm level</text></g></svg>
-<ul><li><span>16:00 Level above 2 m, email sent</span><span class="pill w">Alarm</span></li><li><span>16:05 Relay 1 on, pump started</span><span class="pill">Control</span></li><li><span>17:30 Level back to normal</span><span class="pill">Cleared</span></li></ul></div>`;
+const X = m => 44 + m * 590 / 10080, Y = v => 196 - (v - 12) * 60, V = v => v.toFixed(2) + ' V', volts = READINGS.map(r => r[1]);
+const dash = `<div class="dash" data-plot="${READINGS.map(r => r.join(':')).join(' ')}"><div class="bar"><b>Solar logger, battery voltage</b><span>4 to 10 December 2026</span></div>
+<div class="kp"><div>Latest<b>${V(volts.at(-1))}</b></div><div>Highest<b>${V(Math.max(...volts))}</b></div><div>Lowest<b>${V(Math.min(...volts))}</b></div></div>
+<svg viewBox="0 0 650 228" role="img" aria-label="Battery voltage of a solar logger over seven days. It rises each day as the panel charges the battery and settles near 12.8 volts each night."><g stroke="#e3e6e9">${[12, 13, 14, 15].map(v => `<path d="M44 ${Y(v)}H634"/>`).join('')}${[0, 1, 2, 3, 4, 5, 6, 7].map(n => `<path d="M${X(n * 1440)} ${Y(15)}V${Y(12)}"/>`).join('')}</g>
+<polyline points="${READINGS.map(([m, v]) => X(m).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}" fill="none" stroke="#ff5a1f" stroke-width="1.6" stroke-linejoin="round"/>
+<g fill="#54595f">${[12, 13, 14, 15].map(v => `<text x="36" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}<text x="36" y="${Y(12) + 24}" text-anchor="end">V</text>${[4, 5, 6, 7, 8, 9, 10].map((n, i) => `<text x="${X(i * 1440 + 720)}" y="220" text-anchor="middle">${n} Dec</text>`).join('')}</g>
+<g data-cursor visibility="hidden"><path d="M0 ${Y(15)}V${Y(12)}" stroke="#17181a"/><circle r="4" fill="#17181a"/></g></svg>
+<p class="read" data-read>${READINGS.length.toLocaleString('en-US')} real readings from a BluGraph solar logger, one about every 10 minutes.</p></div>`;
 
 /* ---------- views ---------- */
 const home = () => `
