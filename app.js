@@ -32,7 +32,7 @@ const dash = `<div class="dash"><div class="bar"><b>Pump station 2</b><span>Samp
 
 /* ---------- views ---------- */
 const home = () => `
-<section class="hero"><div class="wrap"><div class="t"><h1>Rugged IoT gateways with their own cloud platform</h1><p>Connect your sensors, pumps and meters. See the data, get alerts and control relays from one place.</p><div class="row"><a class="btn" href="#gateway">Choose your gateway</a><a class="btn alt" href="#plans">See plans</a></div></div><img src="img/hero.webp" alt="QIoTix BLU EDGE Logger LP, Gateway and LoRa Node on a DIN rail" width="2400" height="1130"></div></section>
+<section class="hero"><div class="wrap"><div class="t"><h1>Cyber Secure* IoT gateways with their own cloud platform</h1><p>Connect your sensors, pumps and meters. See the data, get alerts and control relays from one place.</p><div class="row"><a class="btn" href="#gateway">Choose your gateway</a><a class="btn alt" href="#plans">See plans</a></div><p class="fine">* <a href="#security">How our security works</a></p></div><img src="img/hero.webp" alt="QIoTix BLU EDGE Logger LP, Gateway and LoRa Node on a DIN rail" width="2400" height="1130"></div></section>
 <section class="band facts"><dl class="wrap"><div><dt>Gateways from</dt><dd>${S(MODELS.analog.price)}</dd><dt>cellular and Wi-Fi</dt></div><div><dt>Platform</dt><dd>Free for 5 boxes</dd><dt>on your own SIM</dt></div><div><dt>Delivery</dt><dd>Within 30 days</dd><dt>of purchase</dt></div><div><dt>Warranty</dt><dd>1 year</dd><dt>on every device</dt></div></dl></section>
 <section class="band"><div class="wrap"><div class="head"><h2>Pick the box for your site</h2><a class="btn alt" href="#shop">All products</a></div><div class="cards">${['gateway', 'logger-lp', 'ethernet-node', 'lora-node'].map(i => card(by(i))).join('')}</div></div></section>
 <section class="caps">
@@ -68,13 +68,22 @@ ${full ? '' : `<fieldset><legend>Add single options</legend><div class="g2">${Ob
 }
 
 const platform = () => `<section class="band a"><div class="wrap two"><div><h1>One platform for every box</h1><p>Sign in to see live readings, set alarm levels, switch relays and download data. Firmware is updated over the air on every plan.</p><div class="row"><a class="btn" href="#plans">Compare plans</a></div></div>${dash}</div></section>
-<section class="band"><div class="wrap"><div class="head"><h2>Security from the chip to the cloud</h2></div><div class="sec">${[
+<section class="band"><div class="wrap"><div class="head"><h2>Security from the chip to the cloud</h2><a class="btn alt" href="#security">How our security works</a></div><div class="sec">${[
   ['One identity per box', 'Every box has its own X.509 certificate. A lost unit can be revoked without touching the others.'],
   ['Keys in a secure chip', 'The gateway stores its private key in hardware, not in a file.'],
   ['Encrypted link', 'All traffic to the platform uses TLS 1.2, with the box and the platform checking each other.'],
   ['Signed updates', 'Firmware images are signed. If an update fails, the previous version can be restored.'],
   ['Safer sign-in', 'Two-factor sign-in on Plus and Max, and single sign-on on Max.'],
   ['A record of changes', 'The audit log is kept for 90 days on Plus and 5 years on Max.']].map(r => `<div><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('')}</div></div></section>`;
+
+const cols = l => `<div class="sec">${l.map(r => `<div><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('')}</div>`;
+const table = (rows, label) => `<div class="scroll" tabindex="0" role="region" aria-label="${label}"><table class="cmp"><thead><tr>${rows[0].map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const security = () => `<section class="band a"><div class="wrap two"><div><h1>${SECURITY.title}</h1><p>${SECURITY.intro}</p></div>${secSvg}</div></section>
+<section class="band"><div class="wrap"><div class="head"><h2>Built into the gateway</h2></div>${cols(SECURITY.gateway)}</div></section>
+<section class="band a"><div class="wrap"><div class="head"><h2>Authentication: who can connect</h2></div>${cols(SECURITY.authn)}</div></section>
+<section class="band"><div class="wrap"><div class="head"><h2>Authorisation: what each person can do</h2><p>You give each user one of four roles.</p></div>${table(SECURITY.roles, 'User roles')}</div></section>
+<section class="band a"><div class="wrap"><div class="head"><h2>How the platform protects your data</h2></div>${cols(SECURITY.platform)}</div></section>
+<section class="band"><div class="wrap"><div class="head"><h2>Security in each plan</h2><a class="btn alt" href="#plans">Compare plans</a></div>${table([['Security feature', 'Free', 'Plus', 'Max'], ...PLAN_ROWS.filter(r => SECURITY.planRows.includes(r[0]))], 'Security in each plan')}</div></section>`;
 
 const calc = { n: 12, nodes: 0, sim: false, monthly: false };
 const plans = () => `<section class="band"><div class="wrap"><div class="head"><h1>Plans and prices</h1><p>Pay for each box that connects to the cloud. Expansion boards are not charged.</p></div>
@@ -122,7 +131,7 @@ $('#open-cart').onclick = () => { drawCart(); cartEl.showModal() };
 
 /* ---------- routing and events ---------- */
 let cur;
-const views = { home, shop, platform, plans, support };
+const views = { home, shop, platform, security, plans, support };
 function route() {
   const h = location.hash.slice(1); if (h === 'main') return;
   cur = by(h); const v = cur ? h : views[h] ? h : 'home';

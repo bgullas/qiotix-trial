@@ -64,3 +64,33 @@ const PLAN_ROWS = [
   ['Remote firmware updates', 'Yes', 'Yes', 'Yes'],
   ['Your own branding', 'No', 'No', 'Yes'],
 ];
+// Security page. Every statement comes from the BLU EDGE gateway, BluSense-D and BluLog platform specifications.
+const SECURITY = {
+  title: 'Cyber Secure, from the gateway to your sign-in',
+  intro: 'Every gateway proves who it is, its link to the platform is encrypted, and each person can do only what their role allows.',
+  gateway: [
+    ['Keys in a secure chip', 'The private key that proves the gateway\'s identity is stored in a hardware secure chip, not in a file.'],
+    ['One identity per gateway', 'Each gateway has its own X.509 certificate. If one is lost or stolen, that certificate can be revoked and the others keep working.'],
+    ['Encrypted link, checked both ways', 'Data travels over MQTT with TLS 1.2. The gateway checks the platform, and the platform checks the gateway.'],
+    ['Signed firmware', 'Firmware arrives over the air as a signed image, through an authenticated update job.'],
+    ['Return to the last good version', 'The previous firmware is kept. If an update fails, the gateway goes back to it.'],
+    ['Recovery from faults', 'A separate hardware watchdog guards against lock-ups. Readings are stored on the gateway if the network is down, then sent later.']],
+  authn: [
+    ['People', 'Each user has their own account. Free uses a password, Plus adds two-factor sign-in, and Max adds single sign-on.'],
+    ['Gateways', 'The platform checks the certificate of each gateway before it accepts any data.'],
+    ['Other systems', 'The API on Plus and Max works over HTTPS only. Each system gets its own credentials, and access can be limited to a list of IP addresses.']],
+  roles: [
+    ['Role', 'View data', 'Acknowledge alarms', 'Change alarm limits', 'Manage users'],
+    ['Viewer', 'Yes', 'No', 'No', 'No'],
+    ['Operator', 'Yes', 'Yes', 'No', 'No'],
+    ['Engineer', 'Yes', 'Yes', 'Yes', 'No'],
+    ['Administrator', 'Yes', 'Yes', 'Yes', 'Yes']],
+  platform: [
+    ['Encrypted storage', 'Data is encrypted where it is stored, as well as on its way from the gateway and to your browser.'],
+    ['Private databases', 'Databases sit in a private network behind a firewall.'],
+    ['Limited permissions inside', 'Each service in the platform can reach only the data and functions it needs.'],
+    ['Your data kept separate', 'Your data is kept apart from the data of other customers.'],
+    ['A record of changes', 'On Plus and Max, an audit log records sign-ins, alarm acknowledgements, setting changes and user changes.'],
+    ['Hosted in Singapore', 'The platform runs on Amazon Web Services in the Singapore region.']],
+  planRows: ['TLS 1.2 encryption', 'Certificate per box', 'Certificate renewal', 'Your own certificate authority', 'Users', 'Sign-in', 'Audit log'],
+};
