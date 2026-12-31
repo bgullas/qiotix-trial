@@ -1,5 +1,5 @@
 // QIoTix catalogue. Prices are in US dollars.
-// Hardware prices from options_Qiotix.xlsx, 31 December 2026. QEdge Compute base price set by Ullas the same day.
+// Hardware prices from options_Qiotix.xlsx, 31 December 2026. QEdge Compute (349) and QEdge Mains (179) base prices set by Ullas the same day.
 // Every model needs exactly one network. The second SIM needs Cellular.
 const NETS = {
   ethernet: { name: 'Ethernet', price: 20, note: 'Wired network, RJ45', code: 'ETH' },
@@ -13,30 +13,33 @@ const ADDONS = {
 };
 // box: counts towards the subscription. nodes: LoRa Relay modules, charged separately on Plus and Max.
 const PRODUCTS = [
-  { id: 'standard', kind: 'Gateways', name: 'QEdge Standard', base: 79, nets: ['ethernet', 'wifi', 'cellular'], code: 'STD', box: 1, img: 'standard-cellular-one', ds: 'qedge-standard',
-    line: 'Gateway for powered sites, with a 4-20 mA analog input and digital I/O. Choose your network, then add the ports you need.',
-    spec: [['Analog input', '1 x 4-20 mA, 16-bit'], ['Digital I/O', 'Included'], ['Network', 'Ethernet, Wi-Fi or cellular'], ['Options', 'RS-485, second SIM, LoRa'], ['Processor', 'Dual-core 32-bit, 240 MHz'], ['Power supply', '85 to 264 V AC. 12 V DC version on request'], ['Enclosure', 'DIN rail, 107 x 87 x 59 mm'], ['Expansion', 'ADC Module, Relay Expander, and LoRa Relay with the LoRa option']] },
-  { id: 'lp', kind: 'Gateways', name: 'QEdge LP', base: 129, nets: ['wifi', 'cellular'], code: 'LP', box: 1, img: 'lp-cellular-one', ds: 'qedge-lp',
-    line: 'Low-power gateway for battery and solar sites, with a 4-20 mA analog input and digital I/O.',
-    spec: [['Analog input', '1 x 4-20 mA, 16-bit'], ['Digital I/O', '4 lines, 3.3 V logic'], ['Network', 'Wi-Fi or cellular'], ['Options', 'RS-485, second SIM, LoRa'], ['Standby power', '25 mW'], ['Sensor supply', '12 V, switched on only when needed'], ['Power supply', '12 V DC. Battery and solar panel not included'], ['Enclosure', 'DIN rail, 110 x 90 mm'], ['Expansion', 'ADC Module, Relay Expander, and LoRa Relay with the LoRa option']] },
-  { id: 'compute', kind: 'Gateways', name: 'QEdge Compute', base: 349, nets: ['ethernet', 'wifi', 'cellular'], code: 'CMP', box: 1, img: 'compute-cellular-one', ds: 'qedge-compute',
-    line: 'Performance gateway with a quad-core Linux computer, for sites that process data before sending it.',
-    spec: [['Processor', 'Raspberry Pi Compute Module 4, quad-core 64-bit'], ['Analog input', '1 x 4-20 mA, 16-bit'], ['Digital I/O', '5 lines, 3.3 V logic'], ['Network', 'Ethernet, Wi-Fi or cellular'], ['Options', 'RS-485, second SIM, LoRa'], ['Local ports', 'USB-A, USB-C and micro HDMI'], ['Power supply', '12 V DC'], ['Mounting', 'DIN rail'], ['Expansion', 'LoRa Relay with the LoRa option']] },
+  { id: 'standard', kind: 'Gateways', name: 'QEdge Standard', base: 79, has: '4-20 mA input and 4 digital I/O', nets: ['wifi', 'cellular'], adds: ['sim2', 'rs485'], code: 'STD', box: 1, img: 'standard-cellular-one', ds: 'qedge-standard',
+    line: 'Gateway for sites with a 12 V DC supply, with a 4-20 mA analog input and 4 digital I/O channels.',
+    spec: [['Analog input', '1 x 4-20 mA, 16-bit'], ['Digital I/O', '4 channels'], ['Network', 'Wi-Fi or cellular'], ['Options', 'RS-485, second SIM'], ['Power supply', '12 V DC'], ['Mounting', 'DIN rail']] },
+  { id: 'lp', kind: 'Gateways', name: 'QEdge LP', base: 129, has: '4-20 mA input and 4 digital I/O', nets: ['wifi', 'cellular'], adds: ['sim2', 'rs485'], code: 'LP', box: 1, img: 'lp-cellular-one', ds: 'qedge-lp',
+    line: 'Low-power gateway for battery and solar sites, with a 4-20 mA analog input and 4 digital I/O channels.',
+    spec: [['Analog input', '1 x 4-20 mA, 16-bit'], ['Digital I/O', '4 channels, 3.3 V logic'], ['Network', 'Wi-Fi or cellular'], ['Options', 'RS-485, second SIM'], ['Standby power', '25 mW'], ['Sensor supply', '12 V, switched on only when needed'], ['Power supply', '12 V DC. Battery and solar panel not included'], ['Enclosure', 'DIN rail, 110 x 90 mm']] },
+  { id: 'mains', kind: 'Gateways', name: 'QEdge Mains', base: 179, has: '4-20 mA input and 3 relays', nets: ['wifi', 'cellular'], adds: ['sim2', 'rs485', 'lora'], code: 'MNS', box: 1, img: 'mains-cellular-one', ds: 'qedge-mains',
+    line: 'Mains-powered gateway with 3 relays and a 4-20 mA analog input. Takes expansion modules.',
+    spec: [['Relays', '3 changeover contacts, 230 V AC, 500 mA'], ['Larger loads', 'Use a contactor'], ['Analog input', '1 x 4-20 mA, 16-bit'], ['Network', 'Wi-Fi or cellular'], ['Options', 'RS-485, second SIM, LoRa'], ['Power supply', '85 to 264 V AC'], ['Enclosure', 'DIN rail, 107 x 87 x 59 mm'], ['Expansion', 'ADC Module, Relay Expander, and LoRa Relay with the LoRa option']] },
+  { id: 'compute', kind: 'Gateways', name: 'QEdge Compute', base: 349, has: '4-20 mA input and 5 digital I/O', nets: ['ethernet', 'wifi', 'cellular'], adds: ['sim2', 'rs485', 'lora'], code: 'CMP', box: 1, img: 'compute-cellular-one', ds: 'qedge-compute',
+    line: 'Performance gateway built on the Raspberry Pi Compute Module, for sites that process data before sending it. Available with Ethernet.',
+    spec: [['Processor', 'Raspberry Pi Compute Module 4, quad-core 64-bit'], ['Analog input', '1 x 4-20 mA, 16-bit'], ['Digital I/O', '5 channels, 3.3 V logic'], ['Network', 'Ethernet, Wi-Fi or cellular'], ['Options', 'RS-485, second SIM, LoRa'], ['Local ports', 'USB-A, USB-C and micro HDMI'], ['Power supply', '12 V DC'], ['Mounting', 'DIN rail'], ['Expansion', 'ADC Module, Relay Expander, and LoRa Relay with the LoRa option']] },
   { id: 'io', kind: 'Expansion modules', name: 'QEdge ADC Module', price: 99, img: 'adc', ds: 'qedge-adc-module',
-    line: 'Adds 16 analog channels to a QEdge Standard or QEdge LP.',
-    spec: [['Analog channels', '16, 16-bit'], ['Channels 1 to 8', '4-20 mA or 0-15 V, set by jumper'], ['Channels 9 to 16', '0-15 V'], ['Board size', '49 x 81 mm'], ['Works with', 'QEdge Standard and QEdge LP']] },
+    line: 'Adds 16 analog channels to a QEdge Mains or QEdge Compute.',
+    spec: [['Analog channels', '16, 16-bit'], ['Channels 1 to 8', '4-20 mA or 0-15 V, set by jumper'], ['Channels 9 to 16', '0-15 V'], ['Board size', '49 x 81 mm'], ['Works with', 'QEdge Mains and QEdge Compute']] },
   { id: 'relay', kind: 'Expansion modules', name: 'QEdge Relay Expander', price: 79, img: 'relay8', ds: 'qedge-relay-expander',
-    line: 'Adds 8 relay outputs to a QEdge Standard or QEdge LP.',
-    spec: [['Relays', '8, for loads up to 230 V AC'], ['Larger loads', 'Use a contactor'], ['Wiring', 'All channels on the same mains circuit'], ['Board size', '49 x 81 mm'], ['Works with', 'QEdge Standard and QEdge LP']] },
+    line: 'Adds 8 relay outputs to a QEdge Mains or QEdge Compute.',
+    spec: [['Relays', '8, up to 230 V AC, 500 mA each'], ['Larger loads', 'Use a contactor'], ['Wiring', 'All channels on the same mains circuit'], ['Board size', '49 x 81 mm'], ['Works with', 'QEdge Mains and QEdge Compute']] },
   { id: 'lora-relay', kind: 'Expansion modules', name: 'QEdge LoRa Relay', price: 99, nodes: 1, img: 'lora-relay', ds: 'qedge-lora-relay',
-    line: 'Wireless relays and analog inputs away from the gateway. Needs a QEdge gateway with the LoRa option.',
-    spec: [['Radio', 'LoRa, 920 MHz band'], ['Relays', '4'], ['Analog inputs', '4'], ['Power supply', '12 V DC'], ['Works with', 'Any QEdge gateway with the LoRa option']] },
-  { id: 'kit-battery', kind: 'Kits', name: 'Battery bank monitor kit', price: 268, box: 1, img: 'kit-battery',
-    line: 'Watch the voltage of every battery in a bank.', spec: [['In the kit', 'QEdge Standard with cellular (1 SIM), and an ADC Module']] },
-  { id: 'kit-pump', kind: 'Kits', name: 'Pump or valve control kit', price: 248, box: 1, img: 'kit-pump',
-    line: 'Switch pumps and valves from the platform.', spec: [['In the kit', 'QEdge Standard with cellular (1 SIM), and a Relay Expander'], ['Larger loads', 'Use a contactor']] },
-  { id: 'kit-wireless', kind: 'Kits', name: 'Wireless I/O kit', price: 417, box: 1, nodes: 2, img: 'kit-wireless',
-    line: 'Inputs and relays across a site without new cable.', spec: [['In the kit', 'QEdge Standard with cellular (1 SIM) and LoRa, and two LoRa Relay modules']] },
+    line: 'Wireless relays and analog inputs away from the gateway. Needs a QEdge Mains or QEdge Compute with the LoRa option.',
+    spec: [['Radio', 'LoRa, 920 MHz band'], ['Relays', '4, up to 230 V AC, 500 mA each'], ['Larger loads', 'Use a contactor'], ['Analog inputs', '4'], ['Power supply', '12 V DC'], ['Works with', 'QEdge Mains and QEdge Compute with the LoRa option']] },
+  { id: 'kit-battery', kind: 'Kits', name: 'Battery bank monitor kit', price: 368, box: 1, img: 'kit-battery',
+    line: 'Watch the voltage of every battery in a bank.', spec: [['In the kit', 'QEdge Mains with cellular (1 SIM), and an ADC Module']] },
+  { id: 'kit-pump', kind: 'Kits', name: 'Pump or valve control kit', price: 348, box: 1, img: 'kit-pump',
+    line: 'Switch pumps and valves from the platform.', spec: [['In the kit', 'QEdge Mains with cellular (1 SIM), and a Relay Expander'], ['Larger loads', 'Use a contactor']] },
+  { id: 'kit-wireless', kind: 'Kits', name: 'Wireless I/O kit', price: 517, box: 1, nodes: 2, img: 'kit-wireless',
+    line: 'Inputs and relays across a site without new cable.', spec: [['In the kit', 'QEdge Mains with cellular (1 SIM) and LoRa, and two LoRa Relay modules']] },
 ];
 const MODELS = PRODUCTS.filter(p => p.base), minPrice = p => p.base ? p.base + Math.min(...p.nets.map(n => NETS[n].price)) : p.price;
 // Monthly price per box, billed annually, by number of boxes.
@@ -64,7 +67,7 @@ const SECURITY = {
   title: 'Cyber Secure, from the gateway to your sign-in',
   intro: 'Every gateway proves who it is, its link to the platform is encrypted, and each person can do only what their role allows.',
   gateway: [
-    ['Keys in a secure chip', 'QEdge Standard stores the private key that proves its identity in a hardware secure chip, not in a file.'],
+    ['Keys in a secure chip', 'QEdge Mains stores the private key that proves its identity in a hardware secure chip, not in a file.'],
     ['One identity per gateway', 'Each gateway has its own X.509 certificate. If one is lost or stolen, that certificate can be revoked and the others keep working.'],
     ['Encrypted link, checked both ways', 'Data travels over MQTT with TLS 1.2. The gateway checks the platform, and the platform checks the gateway.'],
     ['Signed firmware', 'Firmware arrives over the air as a signed image, through an authenticated update job.'],
