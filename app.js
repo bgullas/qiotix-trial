@@ -2,26 +2,26 @@
 const $ = (s, r = document) => r.querySelector(s), main = $('#main'), cartEl = $('#cart');
 const S = v => { const n = Math.round(v * 100) / 100; return 'US$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) };
 const pic = (n, alt) => `<img src="img/${n}.webp" alt="${alt}" width="1200" height="1000">`;
-const price = p => `<div class="price">${p.from ? 'From ' : ''}${S(p.price)}</div>`;
+const price = p => `<div class="price">${p.base ? 'From ' : ''}${S(minPrice(p))}</div>`;
 const card = p => `<a class="card" href="#${p.id}"><div class="pic">${pic(p.img, '')}</div><h3>${p.name}</h3><p>${p.line}</p>${price(p)}</a>`;
 const by = id => PRODUCTS.find(p => p.id === id);
 const rate = (n, plan) => { const t = TIERS.find(t => n >= t[0]) || TIERS[3]; return plan === 'Free' ? 0 : t[plan === 'Max' ? 2 : 1] };
 
 /* ---------- drawings ---------- */
-const radioSvg = `<svg viewBox="0 0 560 300" role="img" aria-label="A gateway reaches the cloud through two cellular networks, LoRa nodes on site, and Wi-Fi">
+const radioSvg = `<svg viewBox="0 0 560 300" role="img" aria-label="A gateway reaches the cloud through two cellular networks, LoRa Relay modules on site, and Wi-Fi">
 <g fill="none" stroke="#ff5a1f" stroke-width="5" stroke-linecap="round"><path d="M250 120A60 60 0 0 1 310 120M228 98A91 91 0 0 1 332 98M206 76A122 122 0 0 1 354 76"/></g>
 <g fill="none" stroke="#fff" stroke-width="3"><path d="M236 166H120"/><path d="M324 166H440" stroke-dasharray="3 9" stroke-linecap="round"/><path d="M280 200V250"/></g>
 <rect x="236" y="132" width="88" height="68" rx="6" fill="#fff"/><rect x="246" y="146" width="68" height="34" fill="#17181a"/><circle cx="304" cy="156" r="4" fill="#ff5a1f"/>
 <g fill="#fff"><circle cx="108" cy="166" r="12"/><circle cx="452" cy="146" r="12"/><circle cx="470" cy="186" r="12"/></g><path d="M324 166L452 146M324 166L470 186" stroke="#fff" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>
-<g fill="#fff" font-size="18" font-weight="600" text-anchor="middle"><text x="280" y="28">NB-IoT and LTE-M, two SIMs</text><text x="95" y="206">Wi-Fi</text><text x="470" y="228">LoRa nodes</text><text x="280" y="276">Your wired sensors</text></g></svg>`;
+<g fill="#fff" font-size="18" font-weight="600" text-anchor="middle"><text x="280" y="28">NB-IoT and LTE-M, two SIMs</text><text x="95" y="206">Wi-Fi</text><text x="470" y="228">LoRa Relays</text><text x="280" y="276">Your wired sensors</text></g></svg>`;
 const powerSvg = `<svg viewBox="0 0 560 230" role="img" aria-label="Sensor power is on only for short readings, and off in between">
 <path d="M10 170H550" stroke="#17181a" stroke-width="3"/><g fill="#ff5a1f">${[40, 170, 300, 430].map(x => `<rect x="${x}" y="60" width="26" height="110"/>`).join('')}</g><g fill="#17181a">${[66, 196, 326, 456].map(x => `<rect x="${x}" y="162" width="${x === 456 ? 90 : 104}" height="8"/>`).join('')}</g>
 <g font-size="18" font-weight="600" fill="#17181a"><text x="40" y="44">Sensor on, reading taken</text><text x="83" y="148" font-weight="400">off</text><text x="213" y="148" font-weight="400">off</text><text x="343" y="148" font-weight="400">off</text><text x="10" y="206" font-weight="400">Time</text></g></svg>`;
-const secSvg = `<svg viewBox="0 0 560 210" role="img" aria-label="Secure chip in the device, then an encrypted link, then certificate check at the platform">
+const secSvg = `<svg viewBox="0 0 560 210" role="img" aria-label="Certificate in the device, then an encrypted link, then certificate check at the platform">
 <path d="M130 84H430" stroke="#17181a" stroke-width="22"/><path d="M130 84H430" stroke="#ff5a1f" stroke-width="12" stroke-dasharray="14 10"/>
 <g fill="#17181a"><rect x="30" y="34" width="100" height="100" rx="8"/><rect x="430" y="34" width="100" height="100" rx="8"/><path d="M250 72h60v46h-60z"/></g><path d="M263 74V58a17 17 0 0 1 34 0v16" fill="none" stroke="#17181a" stroke-width="8"/>
 <g fill="none" stroke="#fff" stroke-width="5"><rect x="58" y="62" width="44" height="44" rx="4"/><path d="M58 74H44M58 94H44M102 74h14M102 94h14M70 62V48M90 62V48M70 106v14M90 106v14"/><path d="M456 86l16 16 32-34" stroke-width="8"/></g>
-<g font-size="18" font-weight="600" text-anchor="middle" fill="#17181a"><text x="80" y="164">Secure chip</text><text x="280" y="164">TLS 1.2 link</text><text x="480" y="164">Certificate check</text></g></svg>`;
+<g font-size="18" font-weight="600" text-anchor="middle" fill="#17181a"><text x="80" y="164">Device certificate</text><text x="280" y="164">TLS 1.2 link</text><text x="480" y="164">Certificate check</text></g></svg>`;
 const X = m => 44 + m * 590 / 10080, Y = v => 196 - (v - 12) * 60, V = v => v.toFixed(2) + ' V', volts = READINGS.map(r => r[1]);
 const dash = `<div class="dash" data-plot="${READINGS.map(r => r.join(':')).join(' ')}"><div class="bar"><b>Solar logger, battery voltage</b><span>4 to 10 December 2026</span></div>
 <div class="kp"><div>Latest<b>${V(volts.at(-1))}</b></div><div>Highest<b>${V(Math.max(...volts))}</b></div><div>Lowest<b>${V(Math.min(...volts))}</b></div></div>
@@ -33,45 +33,43 @@ const dash = `<div class="dash" data-plot="${READINGS.map(r => r.join(':')).join
 
 /* ---------- views ---------- */
 const home = () => `
-<section class="hero"><div class="wrap"><div class="t"><h1>Cyber Secure* IoT gateways with an integrated cloud platform</h1><p>For smart cities, environmental monitoring and industrial sites. See your data, get alerts and control equipment from one place.</p><div class="row"><a class="btn" href="#gateway">Choose your gateway</a><a class="btn alt" href="#plans">See plans</a></div><p class="fine">* <a href="#security">How our security works</a></p></div><img src="img/hero.webp" alt="QIoTix QEdge Gateway, Logger LP and LoRa Node on a DIN rail" width="2000" height="1500"></div></section>
-<section class="band facts"><dl class="wrap"><div><dt>Gateways from</dt><dd>${S(MODELS.analog.price)}</dd><dt>cellular and Wi-Fi</dt></div><div><dt>Platform</dt><dd>Free for 5 boxes</dd><dt>for each account</dt></div><div><dt>Delivery</dt><dd>Within 30 days</dd><dt>of purchase</dt></div><div><dt>Warranty</dt><dd>1 year</dd><dt>on every device</dt></div></dl></section>
-<section class="band"><div class="wrap"><div class="head"><h2>Pick the box for your site</h2><a class="btn alt" href="#shop">All products</a></div><div class="cards">${['gateway', 'logger-lp', 'ethernet-node', 'lora-node'].map(i => card(by(i))).join('')}</div></div></section>
+<section class="hero"><div class="wrap"><div class="t"><h1>Cyber Secure* IoT gateways with an integrated cloud platform</h1><p>For smart cities, environmental monitoring and industrial sites. See your data, get alerts and control equipment from one place.</p><div class="row"><a class="btn" href="#shop">Choose your gateway</a><a class="btn alt" href="#plans">See plans</a></div><p class="fine">* <a href="#security">How our security works</a></p></div><img src="img/hero.webp" alt="QIoTix QEdge Standard, LP and Compute gateways on a DIN rail" width="2000" height="1500"></div></section>
+<section class="band facts"><dl class="wrap"><div><dt>Gateways from</dt><dd>${S(minPrice(MODELS[0]))}</dd><dt>with Ethernet</dt></div><div><dt>Platform</dt><dd>Free for 5 boxes</dd><dt>for each account</dt></div><div><dt>Delivery</dt><dd>Within 30 days</dd><dt>of purchase</dt></div><div><dt>Warranty</dt><dd>1 year</dd><dt>on every device</dt></div></dl></section>
+<section class="band"><div class="wrap"><div class="head"><h2>Pick the gateway for your site</h2><a class="btn alt" href="#shop">All products</a></div><div class="cards">${['standard', 'lp', 'compute', 'lora-relay'].map(i => card(by(i))).join('')}</div></div></section>
 <section class="caps">
-<div class="cap a"><h2>Multi-generation rugged hardware</h2><p>Built on the gateways BluGraph has developed over several generations. The gateway has 3 kV mains isolation, surge protection on its field inputs and a hardware watchdog, in a DIN-rail enclosure.</p>${pic('gateway-relay-full', 'QEdge Gateway with relays and four antennas')}</div>
-<div class="cap b"><h2>State-of-the-art radio</h2><p>NB-IoT, LTE-M, LoRa, Wi-Fi and GPS in one gateway. With two SIMs, it changes network by itself when one fails.</p>${radioSvg}</div>
-<div class="cap c"><h2>Power-optimised designs</h2><p>Logger LP runs from a 12 V battery and a solar panel. It powers a sensor only while it takes a reading.</p>${powerSvg}</div>
-<div class="cap d"><h2>Cyber security on every plan</h2><p>Each box has its own certificate, and the gateway keeps the key in a secure chip. Data is encrypted on the Free plan too.</p>${secSvg}</div></section>
+<div class="cap a"><h2>Multi-generation rugged hardware</h2><p>Built on the gateways BluGraph has developed over several generations. Three models share one DIN-rail format: Standard for powered sites, LP for battery and solar, and Compute for processing on site.</p>${pic('standard-cellular-lora', 'QEdge Standard with cellular and LoRa antennas')}</div>
+<div class="cap b"><h2>State-of-the-art radio</h2><p>Choose Ethernet, Wi-Fi or cellular for each gateway, and add LoRa for remote inputs and relays. With two SIMs, it changes network by itself when one fails.</p>${radioSvg}</div>
+<div class="cap c"><h2>Power-optimised designs</h2><p>QEdge LP runs from a 12 V battery and a solar panel. It uses 25 mW in standby and powers a sensor only while it takes a reading.</p>${powerSvg}</div>
+<div class="cap d"><h2>Cyber security on every plan</h2><p>Each box has its own certificate, which can be revoked if the box is lost. Data is encrypted on the Free plan too.</p>${secSvg}</div></section>
 <section class="band a"><div class="wrap two"><div><h2>Your data, alerts and controls in QLog</h2><p>Every box connects to the QLog platform. Readings are stored on the gateway during a network outage and sent when the connection returns.</p><div class="row"><a class="btn" href="#platform">See the platform</a></div></div>${dash}</div></section>
-<section class="band"><div class="wrap"><div class="head"><h2>Kits for common jobs</h2><p>Each kit costs less than its parts bought separately.</p></div><div class="cards three">${PRODUCTS.filter(p => p.kind === 'Kits').map(card).join('')}</div></div></section>`;
+<section class="band"><div class="wrap"><div class="head"><h2>Kits for common jobs</h2><p>Everything for one job in a single order.</p></div><div class="cards three">${PRODUCTS.filter(p => p.kind === 'Kits').map(card).join('')}</div></div></section>`;
 
 const shop = () => `<section class="band"><div class="wrap"><div class="head"><h1>Shop</h1><p>Prices are in US dollars.</p></div>${[...new Set(PRODUCTS.map(p => p.kind))].map(k => `<h2 class="kind">${k}</h2><div class="cards${PRODUCTS.filter(p => p.kind === k).length === 3 ? ' three' : ''}">${PRODUCTS.filter(p => p.kind === k).map(card).join('')}</div>`).join('')}</div></section>`;
 
-const cfg = { model: 'full', comms: 'full', extras: new Set, choice: 0 };
-const cfgPrice = p => p.id !== 'gateway' ? p.price : MODELS[cfg.model].price + (cfg.comms === 'full' ? FULL_COMMS : [...cfg.extras].reduce((a, e) => a + EXTRAS[e].price, 0));
-const cfgDesc = p => p.id === 'gateway' ? MODELS[cfg.model].name + ', ' + (cfg.comms === 'full' ? 'Full comms' : ['1 SIM', ...[...cfg.extras].map(e => EXTRAS[e].name)].join(', ')) : p.choice ? p.choice[cfg.choice] : '';
+const cfg = { net: 'cellular', add: new Set };
+const has = a => cfg.add.has(a) && (a !== 'sim2' || cfg.net === 'cellular');
+const cfgPrice = p => p.base ? p.base + NETS[cfg.net].price + Object.keys(ADDONS).filter(has).reduce((a, k) => a + ADDONS[k].price, 0) : p.price;
+const cfgDesc = p => p.base ? [cfg.net === 'cellular' ? `Cellular, ${has('sim2') ? '2 SIMs' : '1 SIM'}` : NETS[cfg.net].name, has('rs485') && 'RS-485', has('lora') && 'LoRa'].filter(Boolean).join(', ') : '';
 const opt = (type, name, v, on, t, s, r) => `<label class="opt"><input type="${type}" id="${name}-${v}" name="${name}" value="${v}" ${on ? 'checked' : ''}><span>${t}${s ? `<small>${s}</small>` : ''}</span>${r ? `<b>${r}</b>` : ''}</label>`;
 const product = p => `<section class="band"><div class="wrap prod"><div class="pic" id="pic"></div><div class="buy"><h1>${p.name}</h1><p>${p.line}</p><div class="buy" id="opts"></div>
 <div class="tot" id="tot"></div><div class="row"><input class="qty" id="qty" type="number" min="1" max="999" value="1" aria-label="Quantity"><button class="btn" id="add">Add to cart</button></div>
-<p>Delivery within 30 days of purchase. 1 year warranty. <a href="#support">Details</a></p>${p.box ? `<p class="tip">${p.id === 'ethernet-node' ? '' : 'Bring your own SIM card and mobile data. '}Works with the Free plan for up to 5 boxes.</p>` : p.nodes ? `<p class="tip">On Plus each LoRa Node is ${S(NODE_PRICE.Plus)} a month, and on Max ${S(NODE_PRICE.Max)}.</p>` : ''}
-<h2 style="font-size:20px;margin-top:12px">Specifications</h2><table class="spec"><tbody>${p.spec.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table></div></div></section>`;
+<p>Delivery within 30 days of purchase. 1 year warranty. <a href="#support">Details</a></p>${p.box ? `<p class="tip">${p.base ? 'For cellular, bring' : 'Bring'} your own SIM card and mobile data. Works with the Free plan for up to 5 boxes.</p>` : p.nodes ? `<p class="tip">On Plus each LoRa Relay is ${S(NODE_PRICE.Plus)} a month, and on Max ${S(NODE_PRICE.Max)}.</p>` : ''}
+<h2 style="font-size:20px;margin-top:12px">Specifications</h2><table class="spec"><tbody>${p.spec.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table>${p.ds ? `<p><a class="btn alt" href="ds/${p.ds}-datasheet.pdf" target="_blank" rel="noopener">Data sheet (PDF)</a></p>` : ''}</div></div></section>`;
 function drawProduct(p) {
-  const g = p.id === 'gateway', full = cfg.comms === 'full', sum = [...cfg.extras].reduce((a, e) => a + EXTRAS[e].price, 0);
-  const many = !full && cfg.extras.size > 1;
-  $('#pic').innerHTML = pic(g ? `gateway-${cfg.model}-${full || many ? 'full' : 'one'}` : p.img, p.name + (g ? ', ' + MODELS[cfg.model].name : ''));
+  if (p.base && !p.nets.includes(cfg.net)) cfg.net = 'cellular';
+  $('#pic').innerHTML = pic(p.base ? `${p.id}-${cfg.net}-${has('lora') ? 'lora' : 'one'}` : p.img, p.name);
   const f = document.activeElement?.id;
-  $('#opts').innerHTML = g ? `<fieldset><legend>Inputs and outputs</legend>${Object.entries(MODELS).map(([k, m]) => opt('radio', 'model', k, cfg.model === k, m.name, m.io, S(m.price))).join('')}</fieldset>
-<fieldset><legend>Radios and power</legend>${opt('radio', 'comms', 'one', !full, '1 SIM', 'NB-IoT, LTE-M and Wi-Fi, mains power', 'Included')}${opt('radio', 'comms', 'full', full, 'Full comms', 'Adds a second SIM with failover, LoRa, GPS antenna and 12 V DC input', '+' + S(FULL_COMMS))}</fieldset>
-${full ? '' : `<fieldset><legend>Add single options</legend><div class="g2">${Object.entries(EXTRAS).map(([k, e]) => opt('checkbox', 'extra', k, cfg.extras.has(k), e.name, '', '+' + S(e.price))).join('')}</div></fieldset>${sum >= FULL_COMMS ? `<p class="tip">These options cost ${S(sum)}. Full comms includes all four for ${S(FULL_COMMS)}.</p>` : ''}`}`
-    : p.choice ? `<fieldset><legend>Version</legend>${p.choice.map((c, i) => opt('radio', 'choice', i, cfg.choice === i, c, i ? '8 isolated inputs' : '8 relays', '')).join('')}</fieldset>` : '';
+  $('#opts').innerHTML = !p.base ? '' : `<p class="base"><span>Base unit with 4-20 mA input and digital I/O</span><b>${S(p.base)}</b></p>
+<fieldset><legend>Network (choose one)</legend>${p.nets.map(n => opt('radio', 'net', n, cfg.net === n, NETS[n].name, NETS[n].note, '+' + S(NETS[n].price))).join('')}</fieldset>
+<fieldset><legend>Add options</legend>${Object.entries(ADDONS).filter(([k]) => k !== 'sim2' || cfg.net === 'cellular').map(([k, e]) => opt('checkbox', 'add', k, has(k), e.name, '', '+' + S(e.price))).join('')}</fieldset>`;
   if (f) document.getElementById(f)?.focus();
-  const n = cfgPrice(p);
-  $('#tot').innerHTML = `<div><b>${S(n)}</b>for each unit</div>${p.was ? `<div><b>${S(p.was - p.price)}</b>saved on the parts</div>` : ''}`;
+  $('#tot').innerHTML = `<div><b>${S(cfgPrice(p))}</b>for each unit</div>`;
 }
 
 const platform = () => `<section class="band a"><div class="wrap two"><div><h1>QLog, one platform for every box</h1><p>Sign in to see live readings, set alarm levels, switch relays and download data. Firmware is updated over the air on every plan.</p><div class="row"><a class="btn" href="#plans">Compare plans</a></div></div>${dash}</div></section>
 <section class="band"><div class="wrap"><div class="head"><h2>Security from the chip to the cloud</h2><a class="btn alt" href="#security">How our security works</a></div><div class="sec">${[
   ['One identity per box', 'Every box has its own X.509 certificate. A lost unit can be revoked without touching the others.'],
-  ['Keys in a secure chip', 'The gateway stores its private key in hardware, not in a file.'],
+  ['Keys in a secure chip', 'QEdge Standard stores its private key in hardware, not in a file.'],
   ['Encrypted link', 'All traffic to the platform uses TLS 1.2, with the box and the platform checking each other.'],
   ['Signed updates', 'Firmware images are signed. If an update fails, the previous version can be restored.'],
   ['Safer sign-in', 'Two-factor sign-in on Plus and Max, and single sign-on on Max.'],
@@ -87,17 +85,17 @@ const security = () => `<section class="band a"><div class="wrap two"><div><h1>$
 <section class="band"><div class="wrap"><div class="head"><h2>Security in each plan</h2><a class="btn alt" href="#plans">Compare plans</a></div>${table([['Security feature', 'Free', 'Plus', 'Max'], ...PLAN_ROWS.filter(r => SECURITY.planRows.includes(r[0]))], 'Security in each plan')}</div></section>`;
 
 const calc = { n: 12, nodes: 0, monthly: false };
-const plans = () => `<section class="band"><div class="wrap"><div class="head"><h1>Plans and prices</h1><p>Pay for each box that connects to the cloud. Expansion boards are not charged. SIM cards and mobile data are not included. Use your own SIM on every plan.</p></div>
+const plans = () => `<section class="band"><div class="wrap"><div class="head"><h1>Plans and prices</h1><p>Pay for each box that connects to the cloud. The ADC Module and the Relay Expander are not charged. SIM cards and mobile data are not included. Use your own SIM on every plan.</p></div>
 <div class="plans"><div class="plan a"><h2>Free</h2><div class="n">${S(0)}</div><p>Up to 5 boxes for each account.</p></div><div class="plan d"><h2>Plus</h2><div class="n">From ${S(TIERS[0][1])}</div><p>Per box per month for 200 boxes or more, and ${S(TIERS[3][1])} for 1 to 9.</p></div><div class="plan b"><h2>Max</h2><div class="n">From ${S(TIERS[0][2])}</div><p>Per box per month for 200 boxes or more, and ${S(TIERS[3][2])} for 1 to 9.</p></div></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Plan comparison"><table class="cmp"><thead><tr><th>What you get</th><th>Free</th><th>Plus</th><th>Max</th></tr></thead><tbody>${PLAN_ROWS.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>
-<section class="band b"><div class="wrap calc"><div class="in"><h2>Estimate your subscription</h2><label for="c-n"><span>Boxes: <span id="c-nv"></span></span><input type="range" id="c-n" min="1" max="250" value="${calc.n}"></label><label for="c-nodes"><span>LoRa Nodes: <span id="c-nodesv"></span></span><input type="range" id="c-nodes" min="0" max="100" value="${calc.nodes}"></label>
+<section class="band b"><div class="wrap calc"><div class="in"><h2>Estimate your subscription</h2><label for="c-n"><span>Boxes: <span id="c-nv"></span></span><input type="range" id="c-n" min="1" max="250" value="${calc.n}"></label><label for="c-nodes"><span>LoRa Relays: <span id="c-nodesv"></span></span><input type="range" id="c-nodes" min="0" max="100" value="${calc.nodes}"></label>
 <div class="row pick"><label class="opt"><input type="checkbox" id="c-mon" ${calc.monthly ? 'checked' : ''}><span>Pay monthly (+20%)</span></label></div></div><div class="out" id="out" aria-live="polite"></div></div></section>`;
 function drawCalc() {
   $('#c-nv').textContent = calc.n; $('#c-nodesv').textContent = calc.nodes;
   $('#out').innerHTML = ['Free', 'Plus', 'Max'].map(pl => {
     if (pl === 'Free') return `<div><span>Free</span><b>${calc.n > FREE_LIMIT ? 'Up to 5 boxes' : S(0)}</b></div>`;
     const r = rate(calc.n, pl), m = (r * calc.n + NODE_PRICE[pl] * calc.nodes) * (calc.monthly ? 1 + MONTHLY_EXTRA : 1);
-    return `<div><span>${pl}</span><b>${S(Math.round(m * 100) / 100)} a month</b><small>${S(r)} for each box${calc.nodes ? `, ${S(NODE_PRICE[pl])} for each LoRa Node` : ''}${calc.monthly ? ', plus 20%' : `. Billed ${S(m * 12)} a year`}</small></div>`;
+    return `<div><span>${pl}</span><b>${S(Math.round(m * 100) / 100)} a month</b><small>${S(r)} for each box${calc.nodes ? `, ${S(NODE_PRICE[pl])} for each LoRa Relay` : ''}${calc.monthly ? ', plus 20%' : `. Billed ${S(m * 12)} a year`}</small></div>`;
   }).join('');
 }
 const support = () => `<section class="band"><div class="wrap"><div class="head"><h1>Delivery, warranty and help</h1></div><div class="sec">
@@ -136,7 +134,7 @@ const views = { home, shop, platform, security, plans, support };
 function route() {
   const h = location.hash.slice(1); if (h === 'main') return;
   cur = by(h); const v = cur ? h : views[h] ? h : 'home';
-  if (cur) { cfg.choice = 0; main.innerHTML = product(cur); drawProduct(cur) } else main.innerHTML = views[v]();
+  if (cur) { main.innerHTML = product(cur); drawProduct(cur) } else main.innerHTML = views[v]();
   if (v === 'plans') drawCalc();
   document.querySelectorAll('nav a').forEach(a => a.toggleAttribute('aria-current', a.hash.slice(1) === (cur ? 'shop' : v)));
   scrollTo(0, 0); if (h) main.focus({ preventScroll: true });
@@ -145,7 +143,7 @@ main.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'c-n') calc.n = +t.value; else if (t.id === 'c-nodes') calc.nodes = +t.value; else if (t.id === 'c-mon') calc.monthly = t.checked;
   if (t.id.startsWith('c-')) return drawCalc();
-  if (t.name === 'model') cfg.model = t.value; else if (t.name === 'comms') cfg.comms = t.value; else if (t.name === 'choice') cfg.choice = +t.value; else if (t.name === 'extra') t.checked ? cfg.extras.add(t.value) : cfg.extras.delete(t.value); else return;
+  if (t.name === 'net') cfg.net = t.value; else if (t.name === 'add') t.checked ? cfg.add.add(t.value) : cfg.add.delete(t.value); else return;
   drawProduct(cur);
 });
 main.addEventListener('click', e => {
