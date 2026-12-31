@@ -67,11 +67,11 @@ function drawProduct(p) {
 }
 
 const platform = () => `<section class="band a"><div class="wrap two"><div><h1>QLog, one platform for every box</h1><p>Sign in to see live readings, set alarm levels, switch relays and download data. Firmware is updated over the air on every plan.</p><div class="row"><a class="btn" href="#plans">Compare plans</a></div></div>${dash}</div></section>
-<section class="band"><div class="wrap"><div class="head"><h2>Security from the chip to the cloud</h2><a class="btn alt" href="#security">How our security works</a></div><div class="sec">${[
+<section class="band"><div class="wrap"><div class="head"><h2>Security from the gateway to the cloud</h2><a class="btn alt" href="#security">How our security works</a></div><div class="sec">${[
   ['One identity per box', 'Every box has its own X.509 certificate. A lost unit can be revoked without touching the others.'],
-  ['Keys in a secure chip', 'QEdge Mains stores its private key in hardware, not in a file.'],
+  ['Readings kept offline', 'If the network is down, readings are stored on the box and sent later.'],
   ['Encrypted link', 'All traffic to the platform uses TLS 1.2, with the box and the platform checking each other.'],
-  ['Signed updates', 'Firmware images are signed. If an update fails, the previous version can be restored.'],
+  ['Updates over the air', 'If a firmware update fails, the box goes back to the previous version.'],
   ['Safer sign-in', 'Two-factor sign-in on Plus and Max, and single sign-on on Max.'],
   ['A record of changes', 'The audit log is kept for 90 days on Plus and 5 years on Max.']].map(r => `<div><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('')}</div></div></section>`;
 

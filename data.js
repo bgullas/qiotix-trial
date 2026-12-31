@@ -67,12 +67,12 @@ const SECURITY = {
   title: 'Cyber Secure, from the gateway to your sign-in',
   intro: 'Every gateway proves who it is, its link to the platform is encrypted, and each person can do only what their role allows.',
   gateway: [
-    ['Keys in a secure chip', 'QEdge Mains stores the private key that proves its identity in a hardware secure chip, not in a file.'],
     ['One identity per gateway', 'Each gateway has its own X.509 certificate. If one is lost or stolen, that certificate can be revoked and the others keep working.'],
     ['Encrypted link, checked both ways', 'Data travels over MQTT with TLS 1.2. The gateway checks the platform, and the platform checks the gateway.'],
-    ['Signed firmware', 'Firmware arrives over the air as a signed image, through an authenticated update job.'],
+    ['Firmware updates', 'Updates are sent over the air. The update job reaches the gateway over its encrypted, authenticated link.'],
     ['Return to the last good version', 'The previous firmware is kept. If an update fails, the gateway goes back to it.'],
-    ['Recovery from faults', 'A separate hardware watchdog guards against lock-ups. Readings are stored on the gateway if the network is down, then sent later.']],
+    ['Recovery from faults', 'QEdge Mains has a separate hardware watchdog that guards against lock-ups.'],
+    ['Readings kept offline', 'If the network is down, readings are stored on the gateway and sent later.']],
   authn: [
     ['People', 'Each user has their own account. Free uses a password, Plus adds two-factor sign-in, and Max adds single sign-on.'],
     ['Gateways', 'The platform checks the certificate of each gateway before it accepts any data.'],
