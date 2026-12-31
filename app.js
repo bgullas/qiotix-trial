@@ -5,8 +5,7 @@ const pic = (n, alt) => `<img src="img/${n}.webp" alt="${alt}" width="1200" heig
 const price = p => `<div class="price">${p.from ? 'From ' : ''}${S(p.price)}</div>`;
 const card = p => `<a class="card" href="#${p.id}"><div class="pic">${pic(p.img, '')}</div><h3>${p.name}</h3><p>${p.line}</p>${price(p)}</a>`;
 const by = id => PRODUCTS.find(p => p.id === id);
-const rate = (n, plan) => { const t = TIERS.find(t => n >= t[0]) || TIERS[3]; return plan === 'Free' ? 0 : plan === 'Max' ? t[2] : Math.round((t[1] + (plan === 'Plus2' ? SECOND_SIM : 0)) * 100) / 100 };
-const nodeRate = plan => NODE_PRICE[plan === 'Plus2' ? 'Plus' : plan], planName = p => p === 'Plus2' ? 'Plus with 2 SIMs' : p;
+const rate = (n, plan) => { const t = TIERS.find(t => n >= t[0]) || TIERS[3]; return plan === 'Free' ? 0 : t[plan === 'Max' ? 2 : 1] };
 
 /* ---------- drawings ---------- */
 const radioSvg = `<svg viewBox="0 0 560 300" role="img" aria-label="A gateway reaches the cloud through two cellular networks, LoRa nodes on site, and Wi-Fi">
@@ -34,7 +33,7 @@ const dash = `<div class="dash"><div class="bar"><b>Pump station 2</b><span>Samp
 /* ---------- views ---------- */
 const home = () => `
 <section class="hero"><div class="wrap"><div class="t"><h1>Cyber Secure* IoT gateways with an integrated cloud platform</h1><p>For smart cities, environmental monitoring and industrial sites. See your data, get alerts and control equipment from one place.</p><div class="row"><a class="btn" href="#gateway">Choose your gateway</a><a class="btn alt" href="#plans">See plans</a></div><p class="fine">* <a href="#security">How our security works</a></p></div><img src="img/hero.webp" alt="QIoTix QEdge Gateway, Logger LP and LoRa Node on a DIN rail" width="2000" height="1500"></div></section>
-<section class="band facts"><dl class="wrap"><div><dt>Gateways from</dt><dd>${S(MODELS.analog.price)}</dd><dt>cellular and Wi-Fi</dt></div><div><dt>Platform</dt><dd>Free for 5 boxes</dd><dt>on your own SIM</dt></div><div><dt>Delivery</dt><dd>Within 30 days</dd><dt>of purchase</dt></div><div><dt>Warranty</dt><dd>1 year</dd><dt>on every device</dt></div></dl></section>
+<section class="band facts"><dl class="wrap"><div><dt>Gateways from</dt><dd>${S(MODELS.analog.price)}</dd><dt>cellular and Wi-Fi</dt></div><div><dt>Platform</dt><dd>Free for 5 boxes</dd><dt>for each account</dt></div><div><dt>Delivery</dt><dd>Within 30 days</dd><dt>of purchase</dt></div><div><dt>Warranty</dt><dd>1 year</dd><dt>on every device</dt></div></dl></section>
 <section class="band"><div class="wrap"><div class="head"><h2>Pick the box for your site</h2><a class="btn alt" href="#shop">All products</a></div><div class="cards">${['gateway', 'logger-lp', 'ethernet-node', 'lora-node'].map(i => card(by(i))).join('')}</div></div></section>
 <section class="caps">
 <div class="cap a"><h2>Multi-generation rugged hardware</h2><p>Built on the gateways BluGraph has developed over several generations. The gateway has 3 kV mains isolation, surge protection on its field inputs and a hardware watchdog, in a DIN-rail enclosure.</p>${pic('gateway-relay-full', 'QEdge Gateway with relays and four antennas')}</div>
@@ -52,7 +51,7 @@ const cfgDesc = p => p.id === 'gateway' ? MODELS[cfg.model].name + ', ' + (cfg.c
 const opt = (type, name, v, on, t, s, r) => `<label class="opt"><input type="${type}" id="${name}-${v}" name="${name}" value="${v}" ${on ? 'checked' : ''}><span>${t}${s ? `<small>${s}</small>` : ''}</span>${r ? `<b>${r}</b>` : ''}</label>`;
 const product = p => `<section class="band"><div class="wrap prod"><div class="pic" id="pic"></div><div class="buy"><h1>${p.name}</h1><p>${p.line}</p><div class="buy" id="opts"></div>
 <div class="tot" id="tot"></div><div class="row"><input class="qty" id="qty" type="number" min="1" max="999" value="1" aria-label="Quantity"><button class="btn" id="add">Add to cart</button></div>
-<p>Delivery within 30 days of purchase. 1 year warranty. <a href="#support">Details</a></p>${p.box ? '<p class="tip"><b>SIM data:</b> use your own SIM on the Free plan, or choose SIM data for 1 or 2 SIMs in the cart.</p>' : p.nodes ? `<p class="tip">On Plus each LoRa Node is ${S(NODE_PRICE.Plus)} a month, and on Max ${S(NODE_PRICE.Max)}.</p>` : ''}
+<p>Delivery within 30 days of purchase. 1 year warranty. <a href="#support">Details</a></p>${p.box ? `<p class="tip">${p.id === 'ethernet-node' ? '' : 'Bring your own SIM card and mobile data. '}Works with the Free plan for up to 5 boxes.</p>` : p.nodes ? `<p class="tip">On Plus each LoRa Node is ${S(NODE_PRICE.Plus)} a month, and on Max ${S(NODE_PRICE.Max)}.</p>` : ''}
 <h2 style="font-size:20px;margin-top:12px">Specifications</h2><table class="spec"><tbody>${p.spec.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table></div></div></section>`;
 function drawProduct(p) {
   const g = p.id === 'gateway', full = cfg.comms === 'full', sum = [...cfg.extras].reduce((a, e) => a + EXTRAS[e].price, 0);
@@ -86,17 +85,17 @@ const security = () => `<section class="band a"><div class="wrap two"><div><h1>$
 <section class="band a"><div class="wrap"><div class="head"><h2>How the platform protects your data</h2></div>${cols(SECURITY.platform)}</div></section>
 <section class="band"><div class="wrap"><div class="head"><h2>Security in each plan</h2><a class="btn alt" href="#plans">Compare plans</a></div>${table([['Security feature', 'Free', 'Plus', 'Max'], ...PLAN_ROWS.filter(r => SECURITY.planRows.includes(r[0]))], 'Security in each plan')}</div></section>`;
 
-const calc = { n: 12, nodes: 0, sim: false, monthly: false };
-const plans = () => `<section class="band"><div class="wrap"><div class="head"><h1>Plans and prices</h1><p>Pay for each box that connects to the cloud. Expansion boards are not charged.</p></div>
-<div class="plans"><div class="plan a"><h2>Free</h2><div class="n">${S(0)}</div><p>Up to 5 boxes for each account, on your own SIM.</p></div><div class="plan d"><h2>Plus</h2><div class="n">From ${S(TIERS[0][1])}</div><p>Per box per month for 200 boxes or more, and ${S(TIERS[3][1])} for 1 to 9. Data for one SIM included.</p></div><div class="plan b"><h2>Max</h2><div class="n">From ${S(TIERS[0][2])}</div><p>Per box per month for 200 boxes or more, and ${S(TIERS[3][2])} for 1 to 9. Data for both SIMs included.</p></div></div>
+const calc = { n: 12, nodes: 0, monthly: false };
+const plans = () => `<section class="band"><div class="wrap"><div class="head"><h1>Plans and prices</h1><p>Pay for each box that connects to the cloud. Expansion boards are not charged. SIM cards and mobile data are not included. Use your own SIM on every plan.</p></div>
+<div class="plans"><div class="plan a"><h2>Free</h2><div class="n">${S(0)}</div><p>Up to 5 boxes for each account.</p></div><div class="plan d"><h2>Plus</h2><div class="n">From ${S(TIERS[0][1])}</div><p>Per box per month for 200 boxes or more, and ${S(TIERS[3][1])} for 1 to 9.</p></div><div class="plan b"><h2>Max</h2><div class="n">From ${S(TIERS[0][2])}</div><p>Per box per month for 200 boxes or more, and ${S(TIERS[3][2])} for 1 to 9.</p></div></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Plan comparison"><table class="cmp"><thead><tr><th>What you get</th><th>Free</th><th>Plus</th><th>Max</th></tr></thead><tbody>${PLAN_ROWS.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>
 <section class="band b"><div class="wrap calc"><div class="in"><h2>Estimate your subscription</h2><label for="c-n"><span>Boxes: <span id="c-nv"></span></span><input type="range" id="c-n" min="1" max="250" value="${calc.n}"></label><label for="c-nodes"><span>LoRa Nodes: <span id="c-nodesv"></span></span><input type="range" id="c-nodes" min="0" max="100" value="${calc.nodes}"></label>
-<div class="row pick"><label class="opt"><input type="checkbox" id="c-sim" ${calc.sim ? 'checked' : ''}><span>Second SIM on Plus</span></label><label class="opt"><input type="checkbox" id="c-mon" ${calc.monthly ? 'checked' : ''}><span>Pay monthly (+20%)</span></label></div></div><div class="out" id="out" aria-live="polite"></div></div></section>`;
+<div class="row pick"><label class="opt"><input type="checkbox" id="c-mon" ${calc.monthly ? 'checked' : ''}><span>Pay monthly (+20%)</span></label></div></div><div class="out" id="out" aria-live="polite"></div></div></section>`;
 function drawCalc() {
   $('#c-nv').textContent = calc.n; $('#c-nodesv').textContent = calc.nodes;
   $('#out').innerHTML = ['Free', 'Plus', 'Max'].map(pl => {
     if (pl === 'Free') return `<div><span>Free</span><b>${calc.n > FREE_LIMIT ? 'Up to 5 boxes' : S(0)}</b></div>`;
-    const r = rate(calc.n, pl) + (pl === 'Plus' && calc.sim ? SECOND_SIM : 0), m = (r * calc.n + NODE_PRICE[pl] * calc.nodes) * (calc.monthly ? 1 + MONTHLY_EXTRA : 1);
+    const r = rate(calc.n, pl), m = (r * calc.n + NODE_PRICE[pl] * calc.nodes) * (calc.monthly ? 1 + MONTHLY_EXTRA : 1);
     return `<div><span>${pl}</span><b>${S(Math.round(m * 100) / 100)} a month</b><small>${S(r)} for each box${calc.nodes ? `, ${S(NODE_PRICE[pl])} for each LoRa Node` : ''}${calc.monthly ? ', plus 20%' : `. Billed ${S(m * 12)} a year`}</small></div>`;
   }).join('');
 }
@@ -112,14 +111,14 @@ try { const c = JSON.parse(localStorage.getItem('qiotix-cart-usd')); if (c && Ar
 const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 function drawCart(msg = '') {
   const c = cart.items, sum = c.reduce((a, i) => a + i.n * i.q, 0), boxes = c.reduce((a, i) => a + (by(i.id).box || 0) * i.q, 0), nodes = c.reduce((a, i) => a + (by(i.id).nodes || 0) * i.q, 0);
-  if (boxes > FREE_LIMIT && cart.plan === 'Free') cart.plan = 'Plus';
+  if (!(cart.plan in NODE_PRICE) || boxes > FREE_LIMIT && cart.plan === 'Free') cart.plan = 'Plus';
   try { localStorage.setItem('qiotix-cart-usd', JSON.stringify(cart)) } catch { }
   $('#count').textContent = c.reduce((a, i) => a + i.q, 0);
-  const yr = (rate(boxes, cart.plan) * boxes + nodeRate(cart.plan) * nodes) * 12, tot = sum + yr;
+  const yr = (rate(boxes, cart.plan) * boxes + NODE_PRICE[cart.plan] * nodes) * 12, tot = sum + yr;
   cartEl.innerHTML = `<div class="ci"><div class="ch"><h2 id="cart-t">Cart</h2><button class="lnk" data-close>Close</button></div>${!c.length ? '<p>Your cart is empty.</p><a class="btn" href="#shop" data-close>Browse products</a>' : `
 ${c.map((i, k) => `<div class="li"><img src="img/${esc(i.img)}.webp" alt=""><div><b>${by(i.id).name}</b><small>${esc(i.d)}</small><input class="qty" id="q-${k}" data-q="${k}" type="number" min="1" max="999" value="${i.q}" aria-label="Quantity of ${by(i.id).name}"><button class="lnk" data-rm="${k}">Remove</button></div><b>${S(i.n * i.q)}</b></div>`).join('')}
-${boxes ? `<fieldset><legend>SIM data and platform plan for ${boxes} ${boxes > 1 ? 'boxes' : 'box'}</legend>${['Free', 'Plus', 'Plus2', 'Max'].filter(p => p !== 'Free' || boxes <= FREE_LIMIT).map(p => opt('radio', 'plan', p, cart.plan === p, planName(p), { Free: 'No SIM data. Use your own SIM', Plus: 'SIM data for 1 SIM included', Plus2: 'SIM data for both SIMs, for gateways with a second SIM slot', Max: 'SIM data for both SIMs included' }[p], p === 'Free' ? S(0) : S(rate(boxes, p)) + ' a month each')).join('')}<small>Plus and Max are billed yearly.</small></fieldset>` : ''}
-<div class="sum"><span>Hardware</span><span>${S(sum)}</span></div>${yr ? `<div class="sum"><span>${planName(cart.plan)}, first year</span><span>${S(yr)}</span></div>` : ''}<div class="sum big"><span>Total</span><span>${S(tot)}</span></div>
+${boxes ? `<fieldset><legend>Platform plan for ${boxes} ${boxes > 1 ? 'boxes' : 'box'}</legend>${['Free', 'Plus', 'Max'].filter(p => p !== 'Free' || boxes <= FREE_LIMIT).map(p => opt('radio', 'plan', p, cart.plan === p, p, '', p === 'Free' ? S(0) : S(rate(boxes, p)) + ' a month each')).join('')}<small>Plus and Max are billed yearly.</small></fieldset>` : ''}
+<div class="sum"><span>Hardware</span><span>${S(sum)}</span></div>${yr ? `<div class="sum"><span>${cart.plan} plan, first year</span><span>${S(yr)}</span></div>` : ''}<div class="sum big"><span>Total</span><span>${S(tot)}</span></div>
 <button class="btn" data-pay>Check out</button><p role="status" class="${msg ? 'tip' : ''}">${msg}</p>`}</div>`;
 }
 cartEl.addEventListener('click', e => {
@@ -143,7 +142,7 @@ function route() {
 }
 main.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'c-n') calc.n = +t.value; else if (t.id === 'c-nodes') calc.nodes = +t.value; else if (t.id === 'c-sim') calc.sim = t.checked; else if (t.id === 'c-mon') calc.monthly = t.checked;
+  if (t.id === 'c-n') calc.n = +t.value; else if (t.id === 'c-nodes') calc.nodes = +t.value; else if (t.id === 'c-mon') calc.monthly = t.checked;
   if (t.id.startsWith('c-')) return drawCalc();
   if (t.name === 'model') cfg.model = t.value; else if (t.name === 'comms') cfg.comms = t.value; else if (t.name === 'choice') cfg.choice = +t.value; else if (t.name === 'extra') t.checked ? cfg.extras.add(t.value) : cfg.extras.delete(t.value); else return;
   drawProduct(cur);

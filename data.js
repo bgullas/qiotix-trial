@@ -45,10 +45,8 @@ const PRODUCTS = [
 // Monthly price per box, billed annually, by number of boxes.
 const TIERS = [[200, 3.85, 10], [50, 5, 11.55], [10, 6.15, 13.85], [1, 6.9, 15.4]];
 const NODE_PRICE = { Free: 0, Plus: 1.15, Max: 1.9 };
-const SECOND_SIM = 2.3;
 const FREE_LIMIT = 5, MONTHLY_EXTRA = 0.2;
 const PLAN_ROWS = [
-  ['SIM data', 'Your own SIM', '1 SIM included', 'Both SIMs included'],
   ['Reporting interval', '1 hour', '5 minutes', '1 minute'],
   ['Data kept', '30 days', '1 year', '5 years'],
   ['Alerts', 'Email', 'Email and Telegram', 'Email, Telegram and SMS'],
